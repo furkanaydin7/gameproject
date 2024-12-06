@@ -1,12 +1,12 @@
 package com.example.aigs_spring_server.game;
-
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
-import java.util.Objects;
+import jakarta.persistence.Transient;
 
 @Entity
 @Table(name = "games")
@@ -15,22 +15,20 @@ public class Game {
     @Column(name = "token")
     private String token;
     @Column(name = "gameType")
-    GameType gameType;
+    private GameType gameType;
     @Column(name = "difficulty")
-    Long difficulty;
+    private Long difficulty;
     @Column(name = "options")
-    String options;
-    @Column(name = "board", length=2048)
-    long[][] board;
+    private String options;
+    @Column(name = "board", length = 2048)
+    private String board; // Store as JSON string
+    @Transient
+    private long[][] boardData; // Not persisted directly
+
     @Column(name = "result")
-    Boolean result; // true = won, false = lost, null = playing
+    private Boolean result;
 
-    public Game() {
-    }
-
-    public Game(String token) {
-        this.token = token;
-    }
+    public Game() {}
 
     public String getToken() {
         return token;
@@ -64,12 +62,26 @@ public class Game {
         this.options = options;
     }
 
-    public long[][] getBoard() {
-        return board;
+    public long[][] getBoardData() {
+        if (this.boardData == null && this.board != null) {
+            ObjectMapper mapper = new ObjectMapper();
+            try {
+                this.boardData = mapper.readValue(this.board, long[][].class);
+            } catch (JsonProcessingException e) {
+                e.printStackTrace();
+            }
+        }
+        return this.boardData;
     }
 
-    public void setBoard(long[][] board) {
-        this.board = board;
+    public void setBoardData(long[][] boardData) {
+        this.boardData = boardData;
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            this.board = mapper.writeValueAsString(boardData);
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+        }
     }
 
     public Boolean getResult() {
@@ -78,22 +90,5 @@ public class Game {
 
     public void setResult(Boolean result) {
         this.result = result;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || !(o instanceof Game)) return false;
-        Game g = (Game) o;
-        return (this.token.equals(g.token));
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.token);
-    }
-
-    @Override
-    public String toString() {
-        return "Game{" + "token=" + this.token + ", gameType= " + gameType + "}";
     }
 }
