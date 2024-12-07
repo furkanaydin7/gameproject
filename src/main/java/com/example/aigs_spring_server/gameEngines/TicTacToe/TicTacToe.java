@@ -14,7 +14,7 @@ import java.util.HashMap;
 public class TicTacToe implements GameEngine {
     @Override
     public Game newGame(Game game) {
-        game.setBoard(new long[3][3]);
+        game.setBoardData(new long[3][3]);
         game.setResult(false);
         return game;
     }
@@ -25,16 +25,16 @@ public class TicTacToe implements GameEngine {
         int col = Integer.parseInt(move.get("col"));
 
         // Only accept the player's move if it is valid
-        if (game.getBoard()[row][col] == 0) {
-            game.getBoard()[row][col] = 1;
-            game.setResult(getResult(game.getBoard()));
+        if (game.getBoardData()[row][col] == 0) {
+            game.getBoardData()[row][col] = 1;
+            game.setResult(getResult(game.getBoardData()));
 
             if (!game.getResult()) {
                 // Make our move.
                 ttt_ai player = (game.getDifficulty() <= 1) ? new RandomPlayer() : new MinimaxPlayer();
-                player.makeMove(game.getBoard());
+                player.makeMove(game.getBoardData());
             }
-            game.setResult(getResult(game.getBoard()));
+            game.setResult(getResult(game.getBoardData()));
         }
         return game;
     }
