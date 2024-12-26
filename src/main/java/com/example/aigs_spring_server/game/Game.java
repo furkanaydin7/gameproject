@@ -21,9 +21,9 @@ public class Game {
     @Column(name = "options")
     private String options;
     @Column(name = "board", length = 2048)
-    private String board; // Store as JSON string
+    private String board;
     @Transient
-    private long[][] boardData; // Not persisted directly
+    private long[][] boardData;
 
     @Column(name = "result")
     private Boolean result;
