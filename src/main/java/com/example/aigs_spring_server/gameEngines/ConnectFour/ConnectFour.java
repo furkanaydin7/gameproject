@@ -11,7 +11,7 @@ public class ConnectFour implements GameEngine {
     @Override
     public Game newGame(Game game) {
         long[][] board = new long[6][7]; // Connect Four Reihen/ Spalten
-        game.setBoardData(board);
+        game.setBoardData(board); //
         game.setResult(false);
         return game;
     }
